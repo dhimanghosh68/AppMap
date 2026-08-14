@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "appmap-tool"
+version = "0.2.0"
+description = "Simple application capability, execution, and debugging mapper"
+readme = "README.md"
+requires-python = ">=3.10"
+authors = [{name = "AppMap Contributors"}]
+license = {text = "MIT"}
+keywords = ["application-analysis", "runtime-analysis", "debugging", "code-analysis", "executable-analysis"]
+classifiers = ["Programming Language :: Python :: 3", "Operating System :: POSIX :: Linux"]
+
+[project.scripts]
+appmap = "appmap.cli:main"
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8,<9",
+]
+
+[tool.setuptools.packages.find]
+include = ["appmap*"]
