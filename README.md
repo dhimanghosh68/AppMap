@@ -1,63 +1,48 @@
 # AppMap
 
-AppMap is a small, local application capability, execution, and debugging mapper. It combines whatever evidence is available from source code, executables, UI inspection, and runtime execution into one model.
+AppMap is a local application capability, execution, and debugging mapper.
 
-It is intentionally purpose-agnostic: it can inspect scripts, CLI tools, desktop applications, executables, libraries/codebases, and more. It does not claim to understand everything. Anything it cannot satisfactorily resolve is retained as `UNRESOLVED` or `UNKNOWN` with evidence and logs instead of being discarded.
+It progressively builds a persistent model of an application from whatever evidence it can obtain.
 
-## Statuses
+AppMap can work with:
 
-- `RESOLVED` — identified or successfully executed
-- `FAILED` — execution was attempted and failed
-- `UNRESOLVED` — behavior was detected but identity/cause could not be satisfactorily resolved
-- `UNKNOWN` — insufficient information
+- source code
+- source trees
+- scripts
+- executable files
+- libraries
+- command-line applications
+- desktop applications
+- UI information
+- runtime execution
 
-All execution and investigation records are persisted. This makes AppMap useful for debugging as well as mapping.
+It is deliberately purpose-agnostic. AppMap is not designed around one programming language, application type, framework, operating system, or purpose.
 
-## Install from GitHub
+When AppMap cannot determine something reliably, it preserves the uncertainty as `UNRESOLVED` or `UNKNOWN` instead of silently inventing an answer or discarding the evidence.
 
-Using `pipx` (recommended):
+---
 
-```bash
-pipx install 'git+ssh://git@github.com/dhimanghosh68/AppMap.git'
-```
+## 1. What AppMap Provides
 
-Or with a virtual environment:
-
-```bash
-python3 -m venv ~/.venvs/appmap
-~/.venvs/appmap/bin/pip install 'git+ssh://git@github.com/dhimanghosh68/AppMap.git'
-~/.venvs/appmap/bin/appmap --help
-```
-
-## Quick start
-
-```bash
-appmap analyze ./my-project
-appmap show my-project
-appmap functions my-project
-appmap run my-project 'python3 -c "print(123)"'
-appmap executions my-project
-appmap investigations my-project
-appmap investigations my-project --status FAILED
-appmap logs my-project
-appmap log my-project E123456789abc
-appmap visualize my-project
-appmap diff old-project new-project
-```
-
-Models and append-only investigation/execution logs are stored locally under `~/.appmap/<project>/`.
-
-## Analysis layers
+AppMap combines multiple analysis layers into one model.
 
 ```text
-Code ───────┐
-Executable ─┼──> AppMap Model ──> Terminal / HTML Visual Map
-UI ─────────┤             │
-Runtime ────┘             └──> Evidence + Logs
-```
-
-The analyzers are deliberately replaceable. The common model does not depend on one programming language, UI toolkit, or application purpose.
-
-## Scope
-
-AppMap is not a full automated QA, fuzzing, symbolic-execution, vulnerability-scanning, or automatic bug-diagnosis system. Its job is to discover, connect, observe, preserve evidence, and make failures/unresolved behavior easy to inspect.
+                 ┌──────────────┐
+                 │  Source Code │
+                 └──────┬───────┘
+                        │
+                 ┌──────▼───────┐
+┌──────────────┐ │   AppMap     │ ┌──────────────┐
+│  Executable │─┤    Model     ├─│      UI      │
+└──────────────┘ │              │ └──────────────┘
+                 └──────┬───────┘
+                        │
+                 ┌──────▼───────┐
+                 │    Runtime   │
+                 │  Observation │
+                 └──────┬───────┘
+                        │
+              ┌─────────▼─────────┐
+              │ Evidence + Logs + │
+              │ Terminal/HTML Map │
+              └───────────────────┘
